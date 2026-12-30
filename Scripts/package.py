@@ -11,7 +11,8 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-NAME = "MacEventHub"
+# The public project name is independent of the installed app and its bundle ID.
+NAME = "eventrelay"
 
 
 def run(*args, cwd):

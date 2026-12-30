@@ -1,5 +1,7 @@
 # 开发与发布
 
+GitHub 项目和发布包使用 `eventrelay`。安装后的菜单栏应用显示为「Mac 事件中心」。保留 `MacEventHub.app`、`app.maceventhub.desktop` 和原有配置格式，升级时可以沿用本机设置。
+
 ## 运行结构
 
 ```text
