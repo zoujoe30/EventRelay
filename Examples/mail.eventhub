@@ -1,0 +1,8 @@
+{
+  "format": "MacEventHub.app.v1",
+  "app": "com.apple.mail",
+  "event": "notification",
+  "name": "邮件提醒",
+  "target": "codex",
+  "task": "用一句话提醒我查看新邮件。不推测发件人和正文，不打开邮件。"
+}

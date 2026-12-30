@@ -1,0 +1,35 @@
+{
+  "format": "MacEventHub.rules.v1",
+  "rules": [
+    {
+      "id": "17EC26FA-9205-42F1-A2CF-505A820A0001",
+      "name": "将本地脚本事件交给 Codex",
+      "kind": "webhook",
+      "contains": "示例构建",
+      "target": "codex",
+      "task": "概括构建状态，列出下一步排查建议，不运行命令。",
+      "ask": true,
+      "enabled": false
+    },
+    {
+      "id": "17EC26FA-9205-42F1-A2CF-505A820A0002",
+      "name": "将日程交给 DeepSeek Harness",
+      "kind": "calendar",
+      "contains": "",
+      "target": "harness",
+      "task": "按已有信息给出简短的会议准备清单，不猜测参与人。",
+      "ask": true,
+      "enabled": false
+    },
+    {
+      "id": "17EC26FA-9205-42F1-A2CF-505A820A0003",
+      "name": "DeepSeek API 文件名归类",
+      "kind": "file",
+      "contains": ".pdf",
+      "target": "deepSeek",
+      "task": "只根据名称判断分类，返回一行整理建议。",
+      "ask": true,
+      "enabled": false
+    }
+  ]
+}

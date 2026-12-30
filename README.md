@@ -1,2 +1,90 @@
-# MacEventHub
-Mac 事件中心 · Connect macOS app events, folders, calendars and webhooks to Codex and DeepSeek. Review each request from the menu bar.
+# MacEventHub · Mac 事件中心
+
+让 Codex 或 DeepSeek 在 Mac 上有事发生时帮你处理。选好 App，告诉 Agent 想要的结果，在本机预览并应用它生成的方案。平时应用常驻菜单栏，需要你确认时再打开。
+
+例如，把 PDF 放进指定文件夹，Mac 事件中心会先展示将发送的文件名和任务。你同意后，Codex 可以根据文件名建议归档目录。这个流程不读取 PDF 正文。
+
+**macOS 14+** · SwiftUI · [安装](#安装) · [Agent 配置指南](Docs/Agent.md) · [Webhook 接口](Docs/API.md) · [隐私与权限](SECURITY.md) · [MIT](LICENSE)
+
+<img src="Docs/overview.png" alt="使用模拟配置的事件来源列表。按 App 管理通知、文件和日程，集中确认请求。" width="560">
+
+**v0.3.1 预览版**支持在本机记录事件、配置规则和逐条审批。无需模型账号即可体验本机演练。通用版可以独立监听 BOSS 来信。Friday 私聊审批需要已有的订阅、传输组件和本机配对，安装通用版不会自动接通。详见[专用连接与迁移说明](Docs/Friday.md)。
+
+## 第一次使用
+
+- **让 Agent 配置**。在空白首页或 App 详情点「拷贝给 Agent 的说明」，粘贴给 Agent，再描述需求。双击它生成的 `.eventhub` 文件，核对 App、事件、目标和任务。点「应用方案」后才会启用，后续模型请求逐条确认。[方案格式和示例](Docs/Agent.md)
+- **自己选事件**。点「添加 App」搜索并选择应用，勾选需要的事件后点「添加」。已添加的 App 会直接打开详情。每个 App 只有一行，通知、打开、退出和专用事件都在行内管理。
+- **只想体验**。点「设置 → 运行本机演练 → 确认演练」。示例使用虚构文件名，无需账号，不读取真实文件。结果保存在「历史记录」。
+
+在「设置」中，将鼠标停在「处理规则」「登录后启动」「待确认时通知我」或「Mac 唤醒」旁的圆圈感叹号上，即可查看说明。移开鼠标后说明会收起。
+
+点 App 右上角的时钟只看该 App 的记录。暂停某个 App 会保留选择，移除会停用它的专属规则，保留历史、现有待确认任务及其他应用的规则。Mac 唤醒和本机 Webhook 放在「设置 → 其他来源」。
+
+## 安装
+
+从 [GitHub Releases](https://github.com/zoujoe30/MacEventHub/releases) 下载源码并解压，在 Mac 上双击「[安装.command](安装.command)」。需要 Xcode Command Line Tools。若尚未安装，可在终端运行 `xcode-select --install`。
+
+也可以克隆指定版本，先测试再安装。
+
+```sh
+git clone --branch v0.3.1 --depth 1 https://github.com/zoujoe30/MacEventHub.git
+cd MacEventHub
+./Scripts/test.sh
+./Scripts/install.sh
+```
+
+安装脚本编译本机架构版本，校验签名后放到 `~/Applications/MacEventHub.app` 并打开。遇到已有安装会停止。仅构建可运行 `./Scripts/build.sh release`，产物为 `.build/MacEventHub.app`。通用版应用本体不需要 Python、Homebrew 或额外下载依赖。测试、打包和示例使用 Python 3.9 及以上的标准库。本机 Friday 连接另需可用的系统 Python 和授权的连接程序。
+
+默认构建使用本机临时签名，未经过 Apple 开发者签名和公证。若 macOS 提示无法验证来源，请保留系统安全设置，审阅源码后从终端在本机编译。已有专用版的用户请勿直接覆盖安装。
+
+## 配置第一条真实规则
+
+1. 点「添加 App → 访达」，选择一个空的测试文件夹，点「添加」。既有文件只作为比较基线。
+2. 在「设置 → Agent 与通知」检测 Codex 或 DeepSeek Harness。检测仅运行帮助命令。使用前应在原工具里登录。DeepSeek 也可用自己的官方 API Key。
+3. 在「设置 → 处理规则」的更多菜单里点「从模板创建」，使用「新 PDF 归类」。检查目标，保留「逐条确认」，保存规则。
+4. 往测试文件夹放一个文件名可以公开的 PDF。首页会出现待确认请求，点开核对目标和内容，再决定是否同意。**同意后可能计费。** 文件正文不会随事件发送。
+5. 结果保存在「历史记录」。普通事件没有匹配规则时只记在本机。选中一条记录点「手动处理」，可以单独编辑并审批一次。
+
+规则从上到下使用第一条匹配项。App 和打开、退出时机精确匹配，标题和详情中的文字忽略大小写。可先在规则编辑页输入示例标题验证。批量导入的[规则文件](Examples/sample-rules.json)默认全部关闭，逐条审阅后再启用。带 App 或时机限制的规则导出为 v2，避免旧版忽略范围。模型授权和密钥不随文件导出。
+
+## 能接收什么
+
+| 来源 | 收到的内容 | 使用条件与边界 |
+| --- | --- | --- |
+| 访达 · 文件夹 | 新文件名 | 一个目录的第一层，跳过隐藏文件、链接和常见下载临时文件。单次新增超过 80 个时合并为一条。目录超过 5,000 项时暂停读取 |
+| App 打开与退出、Mac 唤醒 | 应用名称和标识，或一次系统唤醒 | 打开指应用进程启动，切换窗口不触发。退出可单独选择，唤醒另有开关 |
+| 应用通知、邮件通知 | 所选应用的标识 | 实验性，依赖系统日志能否看见投递信号。无通知正文或邮件正文 |
+| 日历 | 未来 10 分钟内的日程开始时间 | 需要日历读取权限。标题默认隐藏，全天、取消项跳过 |
+| Webhook | 脚本提供的编号、标题、可选详情 | 仅本机、需要令牌。[接入说明](Docs/API.md) |
+| 工作流确认 | 调用方提供的标题和说明 | 在本机 Webhook 设置中单独启用。用户在应用中逐条同意或拒绝，3 分钟有效。通用工作流不通过 Friday 投票 |
+| BOSS 来信 | 新来信信号 | 可复用旧服务或单独开启辅助功能。需要保留「消息 → 聊天 → 全部」列表。页面切换或休眠可能漏报 |
+| Codex 审批 | 支持的终端请求或原服务的结果状态 | 本机钩子需手动登记并由用户在 Codex 审阅。不会替换已有处理程序 |
+
+BOSS 默认只产生信号。已完成 Friday 迁移的 Mac 会按主处理设置发出提醒，Codex 备份只核对事件编号和角色。「准备回复草稿」可以手动粘贴内容，或选择核对仍唯一匹配的未读预览。列表预览可能不完整。提交给模型前可修改，应用不会替你向招聘方发送或上传附件。
+
+## 模型与通知
+
+| 目标 | 设置 | 行为 |
+| --- | --- | --- |
+| Codex | 安装并登录可用的 [Codex CLI](https://developers.openai.com/codex/noninteractive/) | 用临时目录和只读文本任务，关闭工具、记忆及子 Agent。独立于已有会话 |
+| DeepSeek Harness | 在原应用登录 **DeepSeek 账号** | 使用 [headless 运行方式](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/headless/README.md#credentials)，单次配置固定请求 `deepseek-account` 的 `deepseek-flash`。保留原应用设置，不自动跟随其他服务商 |
+| DeepSeek 官方 API | 用「配置」把 Key 存入登录钥匙串，可改模型名 | 通过 [Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/) 请求纯文本回复，默认 `deepseek-flash` |
+| 通知渠道 | 自定义 Webhook、[飞书](https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot?lang=zh-CN) 或 [钉钉](https://open.dingtalk.com/document/robots/custom-robot-access) 机器人地址 | 仅发送逐条确认过的事件。机器人支持普通文本，不支持额外签名挑战。收到成功响应只表示对方接口已接受 |
+
+只有文件名、应用动态与唤醒事件可选择自动交给模型。需要先配置来源和连接，在规则中关闭「逐条确认」并单独确认用量提示。所有自动模型任务共享上限，每分钟 3 条、滚动 24 小时 20 条，超出后改为人工确认。来源范围或连接变更后需重新核对。切换 CLI 登录账号前先停用自动规则，应用无法识别同一 CLI 内的账号切换。
+
+## 审批、暂停与恢复
+
+- **新安装**可在「添加 App → Codex → 添加并设置」的详情里登记可选的 [Codex 权限钩子](https://learn.chatgpt.com/docs/hooks)。只支持少数完整、固定写法的查询命令。应用等待 115 秒，超时、未启动或不支持时交回原会话。支持范围见 [安全与数据](SECURITY.md)。
+- **Friday 手机审批**归到 Codex 行。通用版只同步已有通道的状态。完成迁移的本机版通过 Friday 转发符合条件的审批请求，独立校验器核对配对单聊中的本人回执。事件中心不读取「信息」数据库。通用安装包不提供个人订阅、已配对身份或手机投票权限。
+- **暂停接收**会停止本应用的新输入，已送出的任务仍可能完成。关闭窗口后菜单栏继续常驻。完全停止可选菜单栏中的「退出 Mac 事件中心」。迁移前原服务独立运行。完成迁移后，退出也会停止新的来信提醒和手机审批转发。
+- **失败**可重新审批最多 3 次。结果不明确时请先核对原服务。重启时，执行中的任务转为待核实，未发出的排队任务需重新审批。应用不会自动补发。
+
+## 扩展与维护
+
+外部脚本可用 [Python 客户端](Examples/eventhub.py) 上报事件并查询状态。还可以调用 `client.confirm()` 暂停低风险流程，等用户在 Mac 上明确选择后再继续。自建接收端可使用确认后的出站 JSON。两种接口均无权批准请求。详见 [扩展接口](Docs/API.md)、[架构与测试](Docs/Development.md) 和 [安全与数据](SECURITY.md)。
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。仓库包含应用源码、测试、示例和未绑定的审批钩子模板。个人密钥、专用传输程序、签名证书、配对记录和运行数据均不随项目分发。
+
