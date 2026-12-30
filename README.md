@@ -1,10 +1,10 @@
-# eventrelay
+# EventRelay
 
 把 Mac 上的事件交给 Codex 或 DeepSeek。选好 App，告诉 Agent 想要的结果，在本机预览并应用它生成的方案。需要你确认的请求会集中显示在菜单栏应用「Mac 事件中心」里。
 
-例如，把 PDF 放进指定文件夹，eventrelay 会先展示将发送的文件名和任务。你同意后，Codex 可以根据文件名建议归档目录。这个流程不读取 PDF 正文。
+例如，把 PDF 放进指定文件夹，EventRelay 会先展示将发送的文件名和任务。你同意后，Codex 可以根据文件名建议归档目录。这个流程不读取 PDF 正文。
 
-**macOS 14+** · SwiftUI · [下载](https://github.com/zoujoe30/eventrelay/releases) · [安装](#安装) · [Agent 配置指南](Docs/Agent.md) · [Webhook 接口](Docs/API.md) · [隐私与权限](SECURITY.md) · [MIT](LICENSE)
+**macOS 14+** · SwiftUI · [下载](https://github.com/zoujoe30/EventRelay/releases) · [安装](#安装) · [Agent 配置指南](Docs/Agent.md) · [Webhook 接口](Docs/API.md) · [隐私与权限](SECURITY.md) · [MIT](LICENSE)
 
 <img src="Docs/overview.png" alt="使用模拟配置的事件来源列表。按 App 管理通知、文件和日程，集中确认请求。" width="560">
 
@@ -22,13 +22,13 @@
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/zoujoe30/eventrelay/releases) 下载源码并解压，在 Mac 上双击「[安装.command](安装.command)」。需要 Xcode Command Line Tools。若尚未安装，可在终端运行 `xcode-select --install`。安装后在菜单栏找到「Mac 事件中心」，点「设置 → 运行本机演练」即可体验。
+从 [GitHub Releases](https://github.com/zoujoe30/EventRelay/releases) 下载源码并解压，在 Mac 上双击「[安装.command](安装.command)」。需要 Xcode Command Line Tools。若尚未安装，可在终端运行 `xcode-select --install`。安装后在菜单栏找到「Mac 事件中心」，点「设置 → 运行本机演练」即可体验。
 
 也可以克隆指定版本，先测试再安装。
 
 ```sh
-git clone --branch v0.3.1 --depth 1 https://github.com/zoujoe30/eventrelay.git
-cd eventrelay
+git clone --branch v0.3.1 --depth 1 https://github.com/zoujoe30/EventRelay.git
+cd EventRelay
 ./Scripts/test.sh
 ./Scripts/install.sh
 ```
